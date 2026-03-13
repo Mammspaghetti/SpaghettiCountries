@@ -5,7 +5,7 @@ import fetch from 'node-fetch';
 @Injectable()
 export class CountriesService {
     async getAllCountries() {
-        const response = await fetch('https://restcountries.com/v3.1/all?fields=name,population,capital,region,flags');
+        const response = await fetch('https://restcountries.com/v3.1/all?fields=name,population,capital,region,flags,capitalInfo');
         const data = await response.json();
 
         return data.map((c: any) => ({
