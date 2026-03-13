@@ -5,7 +5,7 @@ import fetch from 'node-fetch';
 @Injectable()
 export class CountriesService {
     async getAllCountries() {
-        const response = await fetch('https://restcountries.com/v3.1/all?fields=name,population,capital,region');
+        const response = await fetch('https://restcountries.com/v3.1/all?fields=name,population,capital,region,flags');
         const data = await response.json();
 
         return data.map((c: any) => ({
@@ -13,7 +13,8 @@ export class CountriesService {
             population: c.population,
             capital: c.capital ? c.capital[0] : 'N/A',
             region: c.region,
-        }));
+            flag: c.flags?.png || c.flags?.svg || '',
+        })).sort((a: any, b: any) => a.name.localeCompare(b.name));
     }
 
     async getCountryByName(name: string) {
