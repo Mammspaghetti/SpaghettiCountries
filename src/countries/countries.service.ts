@@ -14,6 +14,8 @@ export class CountriesService {
             capital: c.capital ? c.capital[0] : 'N/A',
             region: c.region,
             flag: c.flags?.png || c.flags?.svg || '',
+            lat: c.capitalInfo?.latlng ? c.capitalInfo.latlng[0] : undefined,
+            lng: c.capitalInfo?.latlng ? c.capitalInfo.latlng[1] : undefined,
         })).sort((a: any, b: any) => a.name.localeCompare(b.name));
     }
 
