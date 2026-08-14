@@ -34,6 +34,7 @@ export class CountriesService {
 
         return data.map((country: any) => ({
             name: country.name,
+            flag: country.flags.svg,
             population: country.population,
             capital: country.capital,
             region: country.region,
