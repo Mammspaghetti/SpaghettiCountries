@@ -2,14 +2,14 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class CountryDto {
     @ApiProperty({ description: 'Nom du pays' })
-    name: string;
+    name: string | undefined;
 
     @ApiProperty({ description: 'Population du pays' })
-    population: number;
+    population: number | undefined;
 
     @ApiProperty({ description: 'Capitale du pays' })
-    capital: string;
+    capital: string | undefined;
 
     @ApiProperty({ description: 'Région du pays' })
-    region: string;
+    region: string | undefined;
 }
