@@ -1,68 +1,86 @@
 import { Injectable } from '@nestjs/common';
 import fetch from 'node-fetch';
+import { CountryDto } from './dto/country.dto';
 
 
 @Injectable()
 export class CountriesService {
     async getAllCountries() {
-        const response = await fetch('https://restcountries.com/v3.1/all?fields=name,population,capital,region,flags,capitalInfo');
-        const data = await response.json();
+        const response = await fetch(
+        'https://countries.dev/countries?full=true',
+        );
 
-        return data.map((c: any) => ({
-            name: c.name.common,
-            population: c.population,
-            capital: c.capital ? c.capital[0] : 'N/A',
-            region: c.region,
-            flag: c.flags?.png || c.flags?.svg || '',
-            lat: c.capitalInfo?.latlng ? c.capitalInfo.latlng[0] : undefined,
-            lng: c.capitalInfo?.latlng ? c.capitalInfo.latlng[1] : undefined,
-        })).sort((a: any, b: any) => a.name.localeCompare(b.name));
+        if (!response.ok) {
+        throw new Error(
+            `Countries API error: ${response.status}`,
+        );
+        }
+
+        return response.json();
     }
 
-    async getCountryByName(name: string) {
-        // Utilise l’endpoint name qui renvoie toutes les infos
-        const response = await fetch(`https://restcountries.com/v3.1/name/${encodeURIComponent(name)}?fullText=true`);
-        
+    async setAllCountries(): Promise<CountryDto[]> {
+        const response = await fetch(
+            'https://countries.dev/countries?full=true',
+        );
+
         if (!response.ok) {
-            throw new Error(`Country ${name} not found`);
+            throw new Error(
+            `Countries API error: ${response.status}`,
+            );
         }
 
         const data = await response.json();
 
-        // Renvoie le premier résultat (devrait être unique avec fullText)
-        const country = data[0];
-
-        return {
-            name: country.name.common,
-            officialName: country.name.official,
+        return data.map((country: any) => ({
+            name: country.name,
             population: country.population,
-            capital: country.capital ? country.capital[0] : 'N/A',
+            capital: country.capital,
             region: country.region,
-            subregion: country.subregion,
-            languages: country.languages ? Object.values(country.languages) : [],
-            // currencies: country.currencies ? Object.values(country.currencies).map(c => c.name) : [],
-            flag: country.flags?.png || country.flags?.svg || '',
-        };
-    }
-
-    async getCountriesByContinent(continent: string) {
-        const response = await fetch(`https://restcountries.com/v3.1/region/${encodeURIComponent(continent)}?fullText=true`);
-        const data = await response.json();
-
-        return data.map((c: any) => ({
-            name: c.name.common,
-            population: c.population,
-            capital: c.capital ? c.capital[0] : 'N/A',
-            region: c.region,
+            latlng: country.latlng,
         }));
     }
 
-    async getPopulationByContinent(continent: string): Promise<number> {
-        // On récupère tous les pays du continent
-        const countries = await this.getCountriesByContinent(continent);
+    async getCountryByName(name: string) {
+        const response = await fetch(
+            `https://countries.dev/countries/name/${encodeURIComponent(name)}`,
+        );
 
-        // On fait la somme de toutes les populations
-        const totalPopulation = countries.reduce((sum, country) => sum + country.population, 0);
+        if (!response.ok) {
+            throw new Error(`Country ${name} not found`);
+        }
+
+        return response.json();
+    }
+
+    
+    async getCountriesByContinent(region: string) {
+        const response = await fetch(
+            `https://countries.dev/countries/region/${encodeURIComponent(region)}`,
+        );
+
+        if (!response.ok) {
+            throw new Error(`Continent ${region} not found`);
+        }
+
+        return response.json();
+    }
+
+    async getPopulationByContinent(region: string) {
+        const response = await fetch(
+            `https://countries.dev/countries/region/${encodeURIComponent(region)}`,
+        );
+
+        if (!response.ok) {
+            throw new Error(`Region ${region} not found`);
+        }
+
+        const data = await response.json();
+
+        const totalPopulation = data.reduce(
+            (total, country) => total + country.population,
+            0,
+        );
 
         return totalPopulation;
     }

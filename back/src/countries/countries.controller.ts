@@ -11,9 +11,24 @@ export class CountriesController {
     // Liste de tous les pays
     @Get()
     @ApiOperation({ summary: 'Récupérer la liste des pays' })
-    @ApiResponse({ status: 200, description: 'Liste des pays', type: [CountryDto] })
-    async getCountries(): Promise<CountryDto[]> {
-        return this.countriesService.getAllCountries();
+    @ApiResponse({
+    status: 200,
+    description: 'Liste des pays',
+    type: [CountryDto],
+    })
+    async getCountries() {
+    return this.countriesService.getAllCountries();
+    }
+
+    @Get('formatted')
+    @ApiOperation({ summary: 'Récupérer la liste des pays formatée' })
+    @ApiResponse({
+    status: 200,
+    description: 'Liste des pays formatée',
+    type: [CountryDto],
+    })
+    async getFormattedCountries(): Promise<CountryDto[]> {
+    return this.countriesService.setAllCountries();
     }
 
     // Informations d'un pays par nom
@@ -39,4 +54,6 @@ export class CountriesController {
     async getPopulation(@Param('continent') continent: string) {
         return { continent, population: await this.countriesService.getPopulationByContinent(continent) };
     }
+
+    
 }
